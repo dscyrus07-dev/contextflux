@@ -9,7 +9,7 @@
     "contextflux": "./dist/cli.js",
     "contextflux-mcp": "./dist/mcp.js"
   },
-  "mcpName": "io.github.divyanshu-iitian/contextflux",
+  "mcpName": "io.github.dscyrus07-dev/contextflux",
   "files": [
     "dist",
     "skills",
@@ -46,15 +46,18 @@
     "llm"
   ],
   "author": "Divyanshu <divyanshu-iitian@users.noreply.github.com>",
+  "contributors": [
+    "Cyrus <221301863+dscyrus07-dev@users.noreply.github.com>"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/divyanshu-iitian/ContextFlux.git"
+    "url": "git+https://github.com/dscyrus07-dev/contextflux.git"
   },
   "bugs": {
-    "url": "https://github.com/divyanshu-iitian/ContextFlux/issues"
+    "url": "https://github.com/dscyrus07-dev/contextflux/issues"
   },
-  "homepage": "https://github.com/divyanshu-iitian/ContextFlux#readme",
+  "homepage": "https://github.com/dscyrus07-dev/contextflux#readme",
   "engines": {
     "node": ">=20"
   },
@@ -65,9 +68,9 @@
   },
   "devDependencies": {
     "@types/node": "^24.10.0",
-    "@vitest/coverage-v8": "^4.1.10",
+    "@vitest/coverage-v8": "^4.1.12",
     "tsx": "^4.23.1",
     "typescript": "^7.0.2",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.12"
   }
 }

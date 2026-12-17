@@ -1,0 +1,32 @@
+sequenceDiagram
+    autonumber
+    participant Agent
+    participant Flux as ContextFlux
+    participant Index as index.json cache
+    participant Git
+    participant FS as repository files
+
+    Agent->>Flux: context(task, budgetTokens)
+    Flux->>Flux: resolveIntent(task) → workflow mode
+    Flux->>Index: loadIndex(root)
+    alt cache valid (version + root match)
+        Index-->>Flux: previous index
+    end
+    Flux->>Git: ls-files --cached --others -z
+    Git-->>Flux: candidate paths
+    Flux->>FS: stat + binary sample (changed files only)
+    Flux->>Flux: chunkFile + buildRelations
+    Flux->>Index: saveIndex (temp + rename)
+    Flux->>Git: status --porcelain -z --no-renames
+    Git-->>Flux: dirty paths (freshness signal)
+    Flux->>Flux: lexical + path + graph + intent rankings
+    Flux->>Flux: RRF fusion, per-file cap
+    loop ranked hits
+        Flux->>FS: readIndexedSlice (symlink + root check)
+        FS-->>Flux: cited range content
+        Flux->>Flux: render + countTokens ≤ budget?
+        alt over budget
+            Flux->>Flux: binary-search window size,<br/>position on densest query-term lines
+        end
+    end
+    Flux-->>Agent: ContextPacket (ranges, signals,<br/>measured tokens, warning?)

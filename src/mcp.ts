@@ -1,12 +1,16 @@
 #!/usr/bin/env node
+import { promises as fs } from "node:fs";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { ContextFlux } from "./engine.js";
 import { RETRIEVAL_INTENTS } from "./types.js";
 
+const manifest = JSON.parse(
+  await fs.readFile(new URL("../package.json", import.meta.url), "utf8"),
+) as { version?: string };
 const flux = new ContextFlux({ root: process.env.CONTEXTFLUX_ROOT ?? process.cwd() });
-const server = new McpServer({ name: "contextflux", version: "0.1.0" });
+const server = new McpServer({ name: "contextflux", version: manifest.version ?? "0.0.0" });
 const annotations = {
   readOnlyHint: true,
   destructiveHint: false,

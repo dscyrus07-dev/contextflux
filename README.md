@@ -5,7 +5,7 @@
     Give an agent the evidence it needs, not the whole repository.
   </p>
 
-  [![CI](https://github.com/divyanshu-iitian/ContextFlux/actions/workflows/ci.yml/badge.svg)](https://github.com/divyanshu-iitian/ContextFlux/actions/workflows/ci.yml)
+  [![CI](https://github.com/dscyrus07-dev/contextflux/actions/workflows/ci.yml/badge.svg)](https://github.com/dscyrus07-dev/contextflux/actions/workflows/ci.yml)
   [![MIT License](https://img.shields.io/badge/license-MIT-16a34a.svg)](LICENSE)
   [![Node.js 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)](package.json)
   [![MCP](https://img.shields.io/badge/MCP-compatible-7c3aed.svg)](https://modelcontextprotocol.io/)
@@ -58,8 +58,8 @@ task / trace / review comment
 Node.js 20 or newer is required.
 
 ```bash
-git clone https://github.com/divyanshu-iitian/ContextFlux.git
-cd ContextFlux
+git clone https://github.com/dscyrus07-dev/contextflux.git
+cd contextflux
 npm ci
 npm run build
 
@@ -70,7 +70,7 @@ node dist/cli.js context "Fix the login timeout and update its tests" --budget 3
 Run directly from GitHub without a global install:
 
 ```bash
-npx --yes --package=github:divyanshu-iitian/ContextFlux \
+npx --yes --package=github:dscyrus07-dev/contextflux \
   contextflux context "Trace the invalid credentials error" --root . --budget 3000
 ```
 
@@ -99,7 +99,7 @@ repository the agent will work on:
       "command": "npx",
       "args": [
         "--yes",
-        "--package=github:divyanshu-iitian/ContextFlux",
+        "--package=github:dscyrus07-dev/contextflux",
         "contextflux-mcp"
       ],
       "env": {
@@ -252,4 +252,21 @@ Please report vulnerabilities according to [SECURITY.md](SECURITY.md).
 Issues, benchmark cases, language resolvers, and reproducible retrieval improvements are welcome.
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
-MIT licensed. Built by [Divyanshu](https://github.com/divyanshu-iitian).
+## Attribution
+
+ContextFlux was originally created by [Divyanshu](https://github.com/divyanshu-iitian) at
+[divyanshu-iitian/ContextFlux](https://github.com/divyanshu-iitian/ContextFlux) under the MIT
+license. This repository is a maintained derivative, extended by
+[Cyrus](https://github.com/dscyrus07-dev) with:
+
+- relevance-window cropping for oversized evidence chunks,
+- correct `git status` rename handling for change-aware ranking,
+- refreshed dependencies resolving all `npm audit` findings, and
+- additional deterministic tests for file filtering and cache validation.
+
+Original authorship, copyright, and the MIT license are preserved. See
+[CHANGELOG.md](CHANGELOG.md) and [docs/technical-audit.md](docs/technical-audit.md) for the
+full record of changes.
+
+MIT licensed. Built by [Divyanshu](https://github.com/divyanshu-iitian); maintained and
+extended by [Cyrus](https://github.com/dscyrus07-dev).

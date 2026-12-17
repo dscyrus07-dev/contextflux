@@ -74,19 +74,32 @@ export async function discoverFiles(root: string, maxFileBytes: number): Promise
   return output;
 }
 
+const STATUS_ENTRY = /^[ MADRCUT?!]{2} /;
+
+export function parseStatusPaths(output: string): string[] {
+  const paths: string[] = [];
+  for (const entry of output.split("\0")) {
+    // With -z, a rename/copy emits two records: "XY <new>" then a bare "<old>".
+    // Only records carrying a porcelain status prefix yield a path.
+    if (!STATUS_ENTRY.test(entry)) continue;
+    const value = entry.slice(3).split(" -> ").pop() ?? "";
+    if (value) paths.push(value.replaceAll("\\", "/"));
+  }
+  return paths;
+}
+
 export async function changedPaths(root: string): Promise<Set<string>> {
   try {
-    const { stdout } = await execFileAsync("git", ["status", "--porcelain=v1", "-z"], {
-      cwd: root,
-      encoding: "buffer",
-      maxBuffer: 16 * 1024 * 1024,
-    });
-    const paths = stdout
-      .toString("utf8")
-      .split("\0")
-      .filter(Boolean)
-      .map((entry: string) => entry.slice(3).split(" -> ").pop()!.replaceAll("\\", "/"));
-    return new Set(paths);
+    const { stdout } = await execFileAsync(
+      "git",
+      ["status", "--porcelain=v1", "-z", "--no-renames"],
+      {
+        cwd: root,
+        encoding: "buffer",
+        maxBuffer: 16 * 1024 * 1024,
+      },
+    );
+    return new Set(parseStatusPaths(stdout.toString("utf8")));
   } catch {
     return new Set();
   }

@@ -1,0 +1,47 @@
+flowchart TB
+    subgraph Surfaces
+        CLI["contextflux CLI<br/>index · context · search · map · stats · benchmark"]
+        MCP["contextflux-mcp<br/>stdio MCP server"]
+        LIB["ContextFlux library API"]
+    end
+
+    subgraph Engine["src/engine.ts"]
+        CTX["context()<br/>budget-enforced packet"]
+        SRCH["search()"]
+        MAP["map()"]
+        BENCH["benchmark()"]
+    end
+
+    subgraph Retrieval["src/retrieval.ts"]
+        LEX["lexical family<br/>BM25 + dirty boost"]
+        PATH["path/symbol family"]
+        GRAPH["graph family<br/>anchor propagation"]
+        PRIOR["intent prior"]
+        RRF["RRF fusion (k=60)<br/>per-file cap"]
+    end
+
+    subgraph Indexing["index pipeline"]
+        FILES["files.ts<br/>git ls-files / walk"]
+        CHUNK["chunker.ts<br/>100-line windows"]
+        REL["graph.ts<br/>imports + tests"]
+        IDX["indexer.ts<br/>incremental build"]
+    end
+
+    INTENT["intent.ts<br/>workflow classifier"]
+    STORE["store.ts<br/>.contextflux/index.json<br/>atomic writes"]
+    GIT["git<br/>ls-files · status"]
+    DISK["repository files<br/>(untrusted input)"]
+
+    CLI --> Engine
+    MCP --> Engine
+    LIB --> Engine
+    CTX & SRCH & BENCH --> RRF
+    MAP --> REL
+    LEX & PATH & GRAPH & PRIOR --> RRF
+    INTENT --> RRF
+    IDX --> FILES --> GIT
+    IDX --> CHUNK
+    IDX --> REL
+    IDX --> STORE
+    CTX -->|"re-read cited ranges<br/>containment checked"| DISK
+    FILES --> DISK

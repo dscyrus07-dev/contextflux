@@ -1,10 +1,10 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { buildIndex } from "./indexer.js";
-import { resolveIntent } from "./intent.js";
+import { queryTerms, resolveIntent } from "./intent.js";
 import { searchIndex, searchLexicalBaseline } from "./retrieval.js";
 import { cachePath, loadIndex } from "./store.js";
-import { codeFence, countTokens } from "./text.js";
+import { codeFence, countTokens, terms } from "./text.js";
 import type {
   BenchmarkCase,
   BenchmarkCaseResult,
@@ -134,13 +134,18 @@ export class ContextFlux {
       if (usedRanges.has(rangeKey)) return false;
       const content = await this.readIndexedSlice(index, hit);
       if (!content) return false;
-      const buildSection = (sectionContent: string, endLine: number): ContextSection => ({
+      const buildSection = (
+        sectionContent: string,
+        startLine: number,
+        endLine: number,
+      ): ContextSection => ({
         ...hit,
+        startLine,
         endLine,
         content: sectionContent,
         tokens: countTokens(sectionContent),
       });
-      const full = buildSection(content, hit.endLine);
+      const full = buildSection(content, hit.startLine, hit.endLine);
       const fullContext = render(task, intent, [...sections, full], budgetTokens, index.totalTokens);
       if (countTokens(fullContext) <= budgetTokens) {
         sections.push(full);
@@ -151,12 +156,37 @@ export class ContextFlux {
       if (!allowCrop) return false;
 
       const lines = content.split("\n");
+      const taskTerms = new Set(queryTerms(task));
+      const weights = lines.map((line) => {
+        let weight = 0;
+        for (const term of terms(line)) if (taskTerms.has(term)) weight += 1;
+        return weight;
+      });
+      const windowFor = (size: number): { start: number; end: number } => {
+        let bestStart = 0;
+        let bestWeight = -1;
+        let running = 0;
+        for (let index = 0; index < lines.length; index += 1) {
+          running += weights[index] ?? 0;
+          if (index >= size) running -= weights[index - size] ?? 0;
+          if (index >= size - 1 && running > bestWeight) {
+            bestWeight = running;
+            bestStart = index - size + 1;
+          }
+        }
+        return { start: bestStart, end: bestStart + size };
+      };
       let low = 1;
       let high = lines.length;
       let best: ContextSection | undefined;
       while (low <= high) {
         const middle = Math.floor((low + high) / 2);
-        const candidate = buildSection(lines.slice(0, middle).join("\n"), hit.startLine + middle - 1);
+        const window = windowFor(middle);
+        const candidate = buildSection(
+          lines.slice(window.start, window.end).join("\n"),
+          hit.startLine + window.start,
+          hit.startLine + window.end - 1,
+        );
         const candidateTokens = countTokens(
           render(task, intent, [...sections, candidate], budgetTokens, index.totalTokens),
         );

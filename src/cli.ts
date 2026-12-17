@@ -72,7 +72,10 @@ async function main(): Promise<void> {
     return;
   }
   if (command === "--version" || command === "-v") {
-    process.stdout.write("0.1.0\n");
+    const manifest = JSON.parse(
+      await fs.readFile(new URL("../package.json", import.meta.url), "utf8"),
+    ) as { version?: string };
+    process.stdout.write(`${manifest.version ?? "0.0.0"}\n`);
     return;
   }
   if (command === "mcp") {

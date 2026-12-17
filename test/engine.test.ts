@@ -80,6 +80,25 @@ describe("ContextFlux", () => {
     expect(packet.retrieval.families.length).toBeGreaterThan(1);
   });
 
+  it("crops an oversized chunk around the relevant lines, not just the top", async () => {
+    const marker = "zebra_unique_marker";
+    const filler = Array.from(
+      { length: 90 },
+      (_, index) => `export const filler_${index} = ${index};`,
+    ).join("\n");
+    await fs.writeFile(
+      path.join(root, "src/big.ts"),
+      `${filler}\nexport function ${marker}() {\n  return "found";\n}\n`,
+    );
+    const packet = await flux.context(`Explain what ${marker} does`, {
+      budgetTokens: 512,
+    });
+    expect(packet.usedTokens).toBeLessThanOrEqual(512);
+    expect(packet.context).toContain(marker);
+    const section = packet.sections.find((candidate) => candidate.path === "src/big.ts");
+    expect(section?.endLine).toBeGreaterThan(50);
+  });
+
   it("reports benchmark retrieval and budget metrics", async () => {
     const report = await flux.benchmark([
       {
